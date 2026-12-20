@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>갱생 기록장</title>
+<meta name="claude:search" content="A private Korean self-observation log in four stages: observe, understand, plan, act. A person writes what they did and felt with the time, sees what they actually do, builds a 7-day plan from it, and carries it out with a 10-second start timer. Looks like a yellow ruled memo pad. Includes backup and restore of the records as a file. Also: habit tracker, mood diary, journal.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="theme-color" content="#ffe17a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="갱생">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
+<style>
+/* VOICE  calm, factual, never scoring
+   IDEA   the yellow ruled memo pad, with times hanging in its margin
+   PICTURE the pad itself, ready to write on, beside the day's log
+   COLOUR pad yellow, ink, one carbon-copy blue; no red/green. TYPE Plex Sans KR for the tool, Gowun Dodum for the person's words
+   LAYOUT pad + day side by side; stacked on a phone */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#16151c);--ink:light-dark(#1e1b2b,#f0eef6);--soft:light-dark(#5f5b70,#aba6bd);
+--line:light-dark(#dedce6,#35323f);--pad:light-dark(#ffe17a,#40380f);--rule:light-dark(#e3bf45,#62571d);
+--field:light-dark(#fff3c4,#2c2710);--blue:light-dark(#3d3ac2,#b3b0ff);--onblue:light-dark(#ffffff,#16151c);--tint:light-dark(#ececfb,#2a2942);
+--ui:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;--hand:"Gowun Dodum","Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--ui);overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere}
+.wrap{max-width:1120px;margin:auto;padding-inline:max(16px,3vw)}
+header{background:var(--pad);position:sticky;top:0;z-index:5}
+header .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:0 28px}
+h1{font-size:18px;margin:0;padding-block:10px;font-weight:700}
+nav{display:flex;flex:1 1 320px;max-width:520px}
+nav a{flex:1;text-align:center;padding:11px 4px 9px;min-height:46px;color:var(--ink);text-decoration:none;border-bottom:4px solid transparent;white-space:nowrap}
+nav a[aria-current=page]{border-color:var(--blue);font-weight:700}
+main{padding-block:28px 72px}
+h2{font-size:26px;line-height:1.2;margin:0;text-wrap:balance}h3{font-size:18px;margin:0}p{margin:0}
+.soft{color:var(--soft)}.small{font-size:14px}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border:1px solid var(--line);background:var(--bg);border-radius:6px;padding:8px 14px}
+button.go{background:var(--blue);color:var(--onblue);border-color:var(--blue);font-weight:700}
+button.text{border:0;background:none;color:var(--blue);padding:8px 6px;text-decoration:underline;text-underline-offset:3px}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+input,textarea,select{width:100%;min-height:44px;font-size:16px;border:1px solid var(--line);border-radius:6px;background:var(--bg);padding:8px 10px}
+label,.lab{display:block;font-size:14px;font-weight:500;margin-bottom:6px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.stack{display:grid;gap:20px}.between{justify-content:space-between}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:start}
+.pad{background:var(--pad);padding:22px;border-radius:4px;display:grid;gap:18px}
+.pad input,.pad select{background:var(--field);border-color:var(--rule)}
+.pad textarea{background:linear-gradient(transparent 35px,var(--rule) 35px) 0 0/100% 36px local;border:0;border-radius:0;padding:0 2px;font:20px/36px var(--hand);min-height:108px;resize:vertical;display:block}
+.pad textarea.short{min-height:72px;font-size:18px}
+.pad ::placeholder{color:light-dark(#7a6512,#b8a95e);opacity:1}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:40px;padding:6px 12px;background:var(--field);border-color:var(--rule);font-size:15px}
+.chips button[aria-pressed=true]{background:var(--blue);color:var(--onblue);border-color:var(--blue)}
+.chips input{width:9em;min-height:40px;padding:6px 10px}
+.savebar{position:sticky;bottom:0;background:var(--pad);padding-block:10px;margin-bottom:-10px}.savebar .go{flex:1}
+.hint{font-size:14px;background:var(--field);padding:10px 12px;border-radius:4px}
+.ent{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:0 14px;padding-block:14px;border-top:1px solid var(--line)}
+.ent time{font-size:20px;font-weight:500;color:var(--blue);font-variant-numeric:tabular-nums;white-space:nowrap}
+.ent time.none{font-size:14px;color:var(--soft);padding-top:5px}
+.said{font:18px/1.5 var(--hand);white-space:pre-wrap}
+.meta{font-size:14px;color:var(--soft);margin-top:3px}
+.empty{border-top:1px solid var(--line);padding-block:24px;color:var(--soft)}
+.days{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:3px}
+.days span{display:grid;place-items:center;height:36px;font-size:15px;background:var(--tint);font-variant-numeric:tabular-nums;border-radius:2px}
+.days .on{background:var(--pad);font-weight:700}.days .ten{font-size:13px}
+.days .off{background:repeating-linear-gradient(135deg,var(--line) 0 1px,transparent 1px 6px)}
+.days .now{box-shadow:inset 0 -3px var(--blue)}
+.days.head span{background:none;height:auto;font-size:13px;color:var(--soft)}
+.act{display:grid;grid-template-columns:minmax(0,250px) minmax(0,1fr);gap:8px 28px;padding-block:16px;border-top:1px solid var(--line);align-items:center}
+table{border-collapse:collapse;width:100%}th,td{text-align:right;padding:9px 6px;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
+th{font-weight:500;font-size:14px;color:var(--soft)}th:first-child,td:first-child{text-align:left}
+.step{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}.step button{width:44px;padding:0;font-size:20px}.step b{min-width:4.2em;text-align:center;font-weight:500}
+dialog{border:0;padding:0;width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 32px);color:var(--ink);background:var(--pad);border-radius:6px}
+dialog::backdrop{background:rgb(15 12 25/.6)}
+#ten{text-align:center}#ten .pad{padding:36px 22px}
+#count{font-size:120px;line-height:1;font-weight:700;font-variant-numeric:tabular-nums}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:6px;padding:6px 8px 6px 18px;display:flex;align-items:center;gap:6px;z-index:20;width:max-content;max-width:calc(100vw - 24px)}
+#toast button{background:none;border:0;color:inherit;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+#status{background:var(--tint);padding:10px 0;font-size:15px}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--blue);text-decoration:underline;text-underline-offset:3px}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr);gap:32px}.act{grid-template-columns:minmax(0,1fr)}main{padding-top:18px}.pad{padding:18px 16px}h1{padding-block:8px 0}.ent{grid-template-columns:60px minmax(0,1fr) auto;gap:0 10px}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><h1>갱생 기록장</h1>
+<nav aria-label="단계"><a href="#observe">1 관찰</a><a href="#understand">2 파악</a><a href="#plan">3 계획</a><a href="#act">4 실행</a></nav></div></header>
+<div id="status" role="status"><div class="wrap">기록을 불러오는 중이에요.</div></div>
+<main class="wrap">
+
+<section id="v-observe">
+  <div class="two">
+    <div class="pad" id="compose"></div>
+    <div>
+      <div class="row between" style="margin-bottom:14px">
+        <h2 id="dayTitle"></h2>
+        <div class="row"><button id="prev" aria-label="하루 전">‹</button><button id="toToday">오늘</button><button id="next" aria-label="하루 뒤">›</button></div>
+      </div>
+      <div id="log"></div>
+      <details style="margin-top:20px"><summary>메모장에 쓰던 기록 옮기기</summary>
+        <div class="stack" style="padding-top:8px">
+          <p class="small soft">한 줄이 기록 하나가 돼요. “14:30 점심”, “오후 2시 반 산책”처럼 시간으로 시작하면 시간도 읽어요. “12월 9일”처럼 날짜만 있는 줄이 나오면 그 아래는 그날 기록이 돼요.</p>
+          <div><label for="impDate">날짜 줄이 없을 때 쓸 날짜</label><input type="date" id="impDate"></div>
+          <div><label for="impText">메모 붙여넣기</label><textarea id="impText" rows="6"></textarea></div>
+          <div id="impPreview" class="small"></div>
+          <div><button class="go" id="impGo" disabled>옮기기</button></div>
+        </div></details>
+      <details id="bk"><summary>백업과 복원</summary>
+        <div class="stack" style="padding-top:8px">
+          <p class="small soft" id="bkNote">백업 파일에는 기록, 해야 할 일, 계획이 모두 들어가요. 다른 기기나 앱으로 옮길 때도 이 파일을 써요.</p>
+          <div class="row"><button class="go" id="bkSave">백업 파일 저장</button><button id="bkCopy">백업 내용 복사</button></div>
+          <div><label for="bkFile">백업에서 복원</label><input type="file" id="bkFile" accept=".json,application/json,text/plain"></div>
+          <div><label for="bkText">또는 복사한 백업 내용 붙여넣기</label><textarea id="bkText" rows="3"></textarea></div>
+          <p id="bkPreview" class="small"></p>
+          <div><button id="bkGo" disabled>합쳐서 복원</button></div>
+          <div class="row"><button id="copyAll">읽기용 텍스트 복사</button><button id="saveCsv" hidden>CSV 파일로 저장</button></div>
+        </div></details>
+    </div>
+  </div>
+</section>
+
+<section id="v-understand" class="stack" hidden>
+  <div class="row between"><h2>해야 할 일과 실제로 한 일</h2><div class="row" id="range"><button data-n="7">7일</button><button data-n="14">14일</button></div></div>
+  <div id="facts"></div>
+  <form id="goalForm" class="pad">
+    <h3>해야 한다고 생각하는 일 적기</h3>
+    <div><label for="gAct">활동</label><input id="gAct" list="actList" autocomplete="off" maxlength="30" placeholder="예: 식사"><datalist id="actList"></datalist></div>
+    <div class="row"><div><label for="gDays">7일 중 며칠</label><select id="gDays"></select></div><div><label for="gPer">하루 몇 번</label><select id="gPer"></select></div></div>
+    <div><button class="go">추가</button></div>
+  </form>
+  <div id="feelings"></div>
+</section>
+
+<section id="v-plan" class="stack" hidden></section>
+<section id="v-act" class="stack" hidden></section>
+</main>
+
+<dialog id="edit" aria-label="기록 고치기"><div class="pad" id="editForm"></div></dialog>
+<dialog id="ten" aria-labelledby="tenName"><div class="pad"><h2 id="tenName"></h2><div id="count" aria-live="off">10</div><p id="tenMsg" role="status"></p><div class="row" style="justify-content:center" id="tenBtns"></div></div></dialog>
+<div id="toast" role="status" hidden></div>
+
+<script>
+{
+const $=s=>document.querySelector(s), esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const p2=n=>String(n).padStart(2,'0');
+const iso=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());
+const toD=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const today=()=>iso(new Date()), nowT=()=>{const d=new Date();return p2(d.getHours())+':'+p2(d.getMinutes())};
+const shift=(s,n)=>{const d=toD(s);d.setDate(d.getDate()+n);return iso(d)};
+const WD='일월화수목금토', wd=s=>WD[toD(s).getDay()];
+const kd=s=>{const d=toD(s);return `${d.getMonth()+1}월 ${d.getDate()}일 ${wd(s)}요일`};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const ls={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
+const durText=s=>s==null?'':s<60?`${s}초`:s%60?`${Math.floor(s/60)}분 ${s%60}초`:s>=3600?`${Math.floor(s/3600)}시간${s%3600?` ${s%3600/60}분`:''}`:`${s/60}분`;
+const often=(d,p)=>`${d==7?'매일':`7일 중 ${d}일`}, 하루 ${p}번`;
+
+const ACTS=['식사','수면','씻기','일·공부','집안일','이동','운동','사람 만남','휴식','폰·영상'];
+const FEELS=['편안','기쁨','뿌듯','설렘','고마움','무덤덤','피곤','무기력','불안','초조','우울','외로움','짜증','화남','답답','부끄러움','죄책감','허무'];
+const JUDGE=/한심|게으르|게을|쓰레기|바보|멍청|망했|망쳤|최악|또 못|역시 나는|의지박약|형편없|실패자|쓸모없/;
+
+/* ---------- store: days/<date>{entries:{id:entry|null}}, goals/<id>, plans/<id> ---------- */
+const S={days:{},goals:{},plans:{}}; let mode='', store=null, ready=false, view=today(), range=7, lastToday=today();
+const entriesOf=d=>Object.entries(S.days[d]?.entries||{}).filter(([,e])=>e).map(([id,e])=>({id,...e})).sort((a,b)=>(a.t||'99').localeCompare(b.t||'99')||a.id.localeCompare(b.id));
+const queues={};
+const queued=(key,fn)=>{const p=(queues[key]||Promise.resolve()).catch(()=>{}).then(fn);queues[key]=p;return p};
+function localStore(){
+  const load=()=>{try{Object.assign(S,JSON.parse(ls.get('gs-data')||'{}'))}catch{}}; load();
+  const save=()=>{ls.set('gs-data',JSON.stringify(S));render()};
+  return{async entries(d,m){S.days[d]={entries:{...S.days[d]?.entries,...m}};save()},async put(c,id,v){S[c][id]=v;save()},async del(c,id){delete S[c][id];save()}};
+}
+function dbStore(db,id){
+  const col=c=>db.collection(`data/users/${id}/lists/${c}`), got=new Set();
+  const timer=setTimeout(()=>say('저장된 기록에 아직 연결되지 않았어요. 연결되면 자동으로 나타나요.'),10000);
+  for(const c of['days','goals','plans'])col(c).limit(1000).onSnapshot(q=>{
+    S[c]=Object.fromEntries(q.docs.map(d=>[d.id,d.data()]));
+    if(!q.metadata.fromCache){got.add(c);if(got.size==3){clearTimeout(timer);ready=true;say('')}}
+    render();
+  },()=>{clearTimeout(timer);say('저장소 연결이 끊겼어요. 쓰던 글은 이 기기에 초안으로 남아 있으니 페이지를 다시 열어 주세요.')});
+  return{
+    entries:(d,m)=>queued('days/'+d,async()=>{const r=col('days').doc(d),s=await r.get();return s.exists?r.update({entries:m}):r.set({entries:m})}),
+    put:(c,k,v)=>queued(c+'/'+k,()=>col(c).doc(k).set(v)), del:(c,k)=>queued(c+'/'+k,()=>col(c).doc(k).delete())};
+}
+const say=t=>{$('#status').hidden=!t;$('#status .wrap').textContent=t};
+async function tryDo(fn){ if(!store){toast('아직 저장소에 연결되지 않았어요. 잠시 뒤 다시 눌러 주세요.');return false}
+  try{await fn();return true}catch(e){toast(e?.code=='quota_exceeded'?'저장 공간이 가득 찼어요. 기록을 내보낸 뒤 정리해 주세요.':'저장하지 못했어요. 잠시 뒤 다시 눌러 주세요.');return false}}
+let toastT; function toast(msg,...acts){const t=$('#toast');t.textContent='';const s=document.createElement('span');s.textContent=msg;s.style.padding='8px 10px 8px 0';t.append(s);
+  for(const[l,f]of acts){const b=document.createElement('button');b.textContent=l;b.onclick=()=>{t.hidden=true;f()};t.append(b)} t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,acts.length?9000:4500)}
+
+/* ---------- entry form, used by the pad and the edit dialog ---------- */
+const known=(base,pick)=>{const s=new Set(base);for(const d in S.days)for(const e of entriesOf(d))for(const x of pick(e))if(x)s.add(x);return[...s]};
+const acts=()=>{const s=new Set(known(ACTS,e=>[e.act]));for(const g of Object.values(S.goals))s.add(g.act);return[...s]};
+const blank=()=>({t:null,did:'',act:null,feels:[],lv:null,feel:'',dur:null,ten:null});
+function makeForm(box,k,title,opts){
+  let e=blank(),date=null;
+  box.innerHTML=`<h2>${title}</h2>
+  <div><label for="${k}did">무엇을 했나요</label><textarea id="${k}did" placeholder="있었던 일만, 짧아도 괜찮아요"></textarea></div>
+  <p class="hint" id="${k}hint" hidden></p>
+  <div><div class="lab">활동</div><div class="chips" id="${k}acts"></div></div>
+  <div><div class="lab">감정</div><div class="chips" id="${k}feels"></div></div>
+  <div><div class="lab">감정의 세기</div><div class="chips" id="${k}lv"></div></div>
+  <div><label for="${k}feel">감정을 더 자세히</label><textarea class="short" id="${k}feel" placeholder="몸의 느낌, 떠오른 생각도 좋아요"></textarea></div>
+  <div class="row" style="align-items:end"><div style="flex:1 1 140px"><label for="${k}date">날짜</label><input type="date" id="${k}date"></div><div style="flex:1 1 110px"><label for="${k}t">시각</label><input type="time" id="${k}t"></div><div style="flex:1 1 90px"><label for="${k}dur">걸린 시간(분)</label><input type="number" inputmode="decimal" min="0" step="any" id="${k}dur"></div></div>
+  ${opts.now?'<p class="small">날짜와 시각을 비워 두면 저장하는 순간으로 적혀요.</p>':''}
+  <div class="row savebar"><button class="go" id="${k}save">${opts.now?'기록하기':'저장'}</button>${opts.now?'':`<button id="${k}x">닫기</button>`}</div>`;
+  const f=n=>$('#'+k+n), changed=()=>opts.draft&&ls.set('gs-draft',JSON.stringify(read()));
+  const read=()=>({...e,did:f('did').value,feel:f('feel').value});
+  const chips=(el,list,on,pick,add)=>{const typing=el.querySelector('input');if(typing&&typing===document.activeElement)return;
+    el.innerHTML=list.map(x=>`<button type="button" aria-pressed="${on(x)}" data-v="${esc(x)}">${esc(x)}</button>`).join('')+(add?`<button type="button" data-add>+ 직접 쓰기</button>`:'');
+    el.onclick=ev=>{const b=ev.target.closest('button');if(!b)return;
+      if('add'in b.dataset){const i=document.createElement('input');i.maxLength=20;i.setAttribute('aria-label','새 이름');i.placeholder='쓰고 엔터';b.replaceWith(i);i.focus();
+        const end=()=>{const v=i.value.trim();i.onblur=null;i.remove();if(v&&!on(v))pick(v);draw();changed()};i.onblur=end;i.onkeydown=q=>{if(q.key=='Enter'&&!q.isComposing){q.preventDefault();end()}};return}
+      pick(b.dataset.v);draw();changed()}};
+  const draw=()=>{
+    chips(f('acts'),[...new Set([...acts(),...(e.act?[e.act]:[])])],x=>e.act===x,x=>e.act=e.act===x?null:x,true);
+    chips(f('feels'),[...new Set([...known(FEELS,x=>x.feels||[]),...e.feels])],x=>e.feels.includes(x),x=>e.feels=e.feels.includes(x)?e.feels.filter(y=>y!==x):[...e.feels,x],true);
+    chips(f('lv'),['1 약함','2','3','4','5 강함'],x=>e.lv===+x[0],x=>e.lv=e.lv===+x[0]?null:+x[0]);
+    const m=f('did').value.match(JUDGE);f('hint').hidden=!m;if(m)f('hint').textContent=`“${m[0]}”에는 판단이 섞여 있을 수 있어요. 있었던 일만 남기고, 그 마음은 아래 감정 칸에 적어 보세요. 그대로 저장해도 괜찮아요.`;
+  };
+  const load=(v,d)=>{e={...blank(),...v,feels:[...(v?.feels||[])]};date=d||null;f('did').value=e.did||'';f('feel').value=e.feel||'';f('date').value=d||'';f('t').value=e.t||'';f('dur').value=e.dur==null?'':+(e.dur/60).toFixed(2);draw()};
+  f('did').oninput=()=>{draw();changed()};f('feel').oninput=changed;
+  f('save').onclick=async()=>{const r=read();r.did=r.did.trim();r.feel=r.feel.trim();
+    if(!r.did&&!r.act&&!r.feels.length&&!r.feel){toast('한 일이나 감정 중 하나만 적어 주세요.');f('did').focus();return}
+    const d=f('date').value||today(), m=parseFloat(f('dur').value);
+    if(d>today()){toast('아직 오지 않은 날짜예요. 날짜를 확인해 주세요.');return}
+    r.t=f('t').value||(opts.now&&d===today()?nowT():null);
+    const keep=e.dur!=null&&Math.abs(m-+(e.dur/60).toFixed(2))<.001;r.dur=keep?e.dur:m>=0?Math.round(m*60):null;
+    delete r.id;f('save').disabled=true;const ok=await opts.save(r,d,date);f('save').disabled=false;
+    if(ok&&opts.now){load(blank());ls.set('gs-draft','')}};
+  if(f('x'))f('x').onclick=()=>box.closest('dialog').close();
+  load(blank());return{load,draw};
+}
+const add=async(e,d,msg='기록했어요.')=>{const id=uid(),ok=await tryDo(()=>store.entries(d,{[id]:e}));
+  if(ok){view=d;render();toast(msg,...(e.feels.length||e.feel?[]:[['감정 적기',()=>openEdit(d,id)]]),['되돌리기',()=>tryDo(()=>store.entries(d,{[id]:null}))])}return ok&&id};
+const pad=makeForm($('#compose'),'c','지금을 적기',{now:true,draft:true,save:(e,d)=>add(e,d)});
+try{const d=JSON.parse(ls.get('gs-draft')||'null');if(d)pad.load({...d,t:null,dur:null})}catch{}
+let editing=null;
+const ed=makeForm($('#editForm'),'e','기록 자세히 적기',{save:async(e,d,old)=>{const id=editing;
+  const ok=await tryDo(async()=>{await store.entries(d,{[id]:e});if(old&&old!==d)await store.entries(old,{[id]:null})});
+  if(ok){$('#edit').close();toast('저장했어요.')}return ok}});
+function openEdit(d,id,fallback){const e=S.days[d]?.entries?.[id]||fallback;if(!e)return;editing=id;ed.load(e,d);if(!$('#edit').open)$('#edit').showModal()}
+
+/* ---------- 1 observe ---------- */
+function drawLog(){
+  $('#dayTitle').textContent=(view===today()?'오늘, ':'')+kd(view);$('#next').disabled=view>=today();$('#toToday').disabled=view===today();
+  const L=entriesOf(view);
+  $('#log').innerHTML=L.length?L.map(e=>`<article class="ent"><time class="${e.t?'':'none'}">${esc(e.t||'시각 없음')}</time><div>
+    <p class="said">${esc(e.did||e.act||'감정 기록')}</p>
+    <p class="meta">${[e.did&&e.act,e.dur!=null&&durText(e.dur),e.ten&&(e.ten=='stop'?'10초 시작 후 멈춤':'10초 시작 후 이어서 함')].filter(Boolean).map(esc).join(' · ')}</p>
+    ${e.feels?.length||e.lv||e.feel?`<p class="meta" style="color:var(--ink)">${esc((e.feels||[]).join(', '))}${e.lv?` <span class="soft">세기 ${esc(e.lv)}</span>`:''}</p>`:''}
+    ${e.feel?`<p class="said" style="font-size:16px">${esc(e.feel)}</p>`:''}
+    ${e.act?'':`<button class="text small" data-ed="${esc(e.id)}">활동 고르기</button>`}</div>
+    <div><button class="text small" data-ed="${esc(e.id)}">고치기</button><button class="text small" data-rm="${esc(e.id)}">지우기</button></div></article>`).join('')
+   :`<p class="empty">${view===today()?'오늘 적은 기록이 여기에 시간 순서로 쌓여요. 한 줄이면 충분해요.':'이날은 기록이 없어요. 빈 날도 그대로 두면 돼요.'}</p>`;
+}
+$('#log').onclick=async ev=>{const b=ev.target.closest('button');if(!b)return;const d=view;
+  if(b.dataset.ed)openEdit(d,b.dataset.ed);
+  if(b.dataset.rm){const id=b.dataset.rm,e=S.days[d].entries[id];if(await tryDo(()=>store.entries(d,{[id]:null})))toast('지웠어요.',['되돌리기',()=>tryDo(()=>store.entries(d,{[id]:e}))])}};
+$('#prev').onclick=()=>{view=shift(view,-1);drawLog()};$('#next').onclick=()=>{view=shift(view,1);drawLog()};$('#toToday').onclick=()=>{view=today();drawLog()};
+
+/* memo import */
+function parseMemo(text,base,now){
+  const out=[];let d=base;
+  const clock=(ap,h,m)=>{h=+h;m=m==='반'?30:+(m||0);if(h>24||m>59)return null;if(/오후|저녁|낮/.test(ap||'')&&h<12&&!(ap==='낮'&&h>=10))h+=12;else if(ap==='밤'&&h>=5&&h<12)h+=12;else if(/오전|새벽|밤/.test(ap||'')&&h===12)h=0;return p2(h%24)+':'+p2(m)};
+  const T='(오전|오후|새벽|아침|저녁|밤|낮)?\\s*(\\d{1,2})(?::(\\d{2})|시(?!간)\\s*(?:(\\d{1,2})분|(반))?)';
+  const one=new RegExp('^'+T+'(?:\\s*(?:~|-|–|부터)\\s*'+T+'(?:까지)?)?\\s*(?:에\\s|[-:.,)]\\s*)?\\s*(.*)$');
+  for(let l of text.split(/\r?\n/)){l=l.replace(/^\s*[-•*·]\s+/,'').trim();if(!l)continue;
+    const h=l.match(/^(?:(\d{4})\s*[.\/년-]\s*)?(\d{1,2})\s*(?:[.\/-]|월)\s*(\d{1,2})\s*(?:일|\.)?\s*(?:\(?[일월화수목금토](?:요일)?\)?)?\s*:?$/);
+    if(h&&+h[2]>=1&&+h[2]<=12&&+h[3]>=1&&+h[3]<=31){let y=+(h[1]||now.slice(0,4)),x=`${y}-${p2(h[2])}-${p2(h[3])}`;if(!h[1]&&x>now)x=`${y-1}-${p2(h[2])}-${p2(h[3])}`;if(iso(toD(x))===x&&x<=now){d=x;continue}}
+    const m=l.match(one);let t=null,dur=null,did=l;
+    if(m){t=clock(m[1],m[2],m[3]||m[4]||m[5]);if(t&&m[11]){did=m[11];if(m[7]){const z=clock(m[6]||m[1],m[7],m[8]||m[9]||m[10]);if(z){const q=s=>+s.slice(0,2)*60+ +s.slice(3);dur=((q(z)-q(t)+1440)%1440)*60}}}else t=null}
+    out.push({d,e:{...blank(),t,did,dur}})}
+  return out;
+}
+let imp=[];
+function drawImport(){imp=parseMemo($('#impText').value,$('#impDate').value||today(),today());$('#impGo').disabled=!imp.length;$('#impGo').textContent=imp.length?`${imp.length}개 옮기기`:'옮기기';
+  $('#impPreview').innerHTML=imp.slice(0,40).map(({d,e})=>`<div>${esc(d.slice(5).replace('-','/'))} <b>${esc(e.t||'시각 없음')}</b> ${esc(e.did)}${e.dur?` (${esc(durText(e.dur))})`:''}</div>`).join('')+(imp.length>40?`<div>외 ${imp.length-40}개</div>`:'')}
+$('#impText').oninput=$('#impDate').onchange=drawImport;
+$('#impGo').onclick=async()=>{const by={};imp.forEach(({d,e},i)=>(by[d]??={})[Date.now().toString(36)+String(i).padStart(4,'0')]=e);const n=imp.length;$('#impGo').disabled=true;
+  const ok=await tryDo(async()=>{for(const d in by)await store.entries(d,by[d])});
+  if(ok){view=Object.keys(by).sort().pop();$('#impText').value='';render();toast(`${n}개를 옮겼어요.`,['되돌리기',()=>tryDo(async()=>{for(const d in by)await store.entries(d,Object.fromEntries(Object.keys(by[d]).map(k=>[k,null])))})])}drawImport()};
+
+/* export */
+const allRows=()=>Object.keys(S.days).sort().flatMap(d=>entriesOf(d).map(e=>({d,...e})));
+$('#copyAll').onclick=()=>{const t=allRows().map(e=>[e.d,e.t||'',e.act||'',e.did,(e.feels||[]).join(', ')+(e.lv?` (세기 ${e.lv})`:''),e.feel,durText(e.dur)].filter(Boolean).join(' | ')).join('\n');
+  if(!t)return toast('아직 내보낼 기록이 없어요.');(navigator.clipboard?.writeText(t)||Promise.reject()).then(()=>toast('전체 기록을 복사했어요.'),()=>toast('이 브라우저에서는 복사할 수 없어요.'))};
+
+/* backup & restore */
+const bkName=()=>`갱생-백업-${today()}.json`;
+const bkData=()=>{const days={};for(const d in S.days){const e=Object.fromEntries(Object.entries(S.days[d]?.entries||{}).filter(([,v])=>v));if(Object.keys(e).length)days[d]={entries:e}}
+  return JSON.stringify({app:'gangsaeng',v:1,exported:new Date().toISOString(),days,goals:S.goals,plans:S.plans})};
+const backedUp=()=>{ls.set('gs-backup-at',today());nag()};
+$('#bkSave').onclick=async()=>{const t=bkData();
+  if(mode==='db'){const dl=await claude.use('downloads');if(!dl)return toast('이 화면에서는 파일로 저장할 수 없어요. 백업 내용 복사를 써 주세요.');
+    return dl.save({filename:bkName(),data:t}).then(()=>{backedUp();toast('백업 파일을 저장했어요.')},()=>toast('파일을 저장하지 않았어요.'))}
+  const f=new File([t],bkName(),{type:'application/json'});
+  if(navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]});backedUp();toast('백업 파일을 보냈어요. "파일에 저장"을 골랐다면 파일 앱에 있어요.')}catch(e){if(e?.name!=='AbortError')toast('공유하지 못했어요. 백업 내용 복사를 써 주세요.')}return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=bkName();document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);backedUp();toast('백업 파일을 저장했어요.')};
+$('#bkCopy').onclick=()=>(navigator.clipboard?.writeText(bkData())||Promise.reject()).then(()=>{backedUp();toast('백업 내용을 복사했어요. 메모 같은 곳에 붙여넣어 두세요.')},()=>toast('이 브라우저에서는 복사할 수 없어요.'));
+let bk=null;
+function readBackup(t){bk=null;$('#bkGo').disabled=true;if(!t.trim()){$('#bkPreview').textContent='';return}
+  try{const o=JSON.parse(t);if(o?.app!=='gangsaeng'||typeof o.days!=='object')throw 0;
+    const days={};let n=0;for(const[d,v]of Object.entries(o.days||{})){if(!/^\d{4}-\d{2}-\d{2}$/.test(d)||typeof v?.entries!=='object')continue;
+      const e=Object.fromEntries(Object.entries(v.entries).filter(([k,x])=>x&&typeof x==='object'&&/^[\w-]{1,40}$/.test(k)).map(([k,x])=>[k,{...blank(),...x,t:/^\d{2}:\d{2}$/.test(x.t)?x.t:null,dur:Number.isFinite(x.dur)?x.dur:null,lv:[1,2,3,4,5].includes(x.lv)?x.lv:null,did:String(x.did??''),feel:String(x.feel??''),act:x.act==null?null:String(x.act),feels:Array.isArray(x.feels)?x.feels.map(String):[]}]));
+      if(Object.keys(e).length){days[d]=e;n+=Object.keys(e).length}}
+    const ok=x=>Object.fromEntries(Object.entries(x||{}).filter(([k,v])=>/^[\w-]{1,40}$/.test(k)&&v&&typeof v==='object'));
+    const goals=ok(o.goals),plans=Object.fromEntries(Object.entries(ok(o.plans)).filter(([,p])=>/^\d{4}-\d{2}-\d{2}$/.test(p.start)&&Array.isArray(p.items)));
+    const D=Object.keys(days).sort(),fresh=D.reduce((c,d)=>c+Object.keys(days[d]).filter(k=>!S.days[d]?.entries?.[k]).length,0);
+    bk={days,goals,plans};$('#bkGo').disabled=!n&&!Object.keys(goals).length&&!Object.keys(plans).length;
+    $('#bkPreview').textContent=`기록 ${n}개${D.length?` (${D[0]} ~ ${D[D.length-1]})`:''} 중 새 기록 ${fresh}개, 해야 할 일 ${Object.keys(goals).length}개, 계획 ${Object.keys(plans).length}개. 지금 있는 기록은 지우지 않고 합쳐요.`}
+  catch{$('#bkPreview').textContent='갱생 기록장의 백업 내용이 아니에요. 파일이나 붙여넣은 내용을 확인해 주세요.'}}
+$('#bkText').oninput=()=>readBackup($('#bkText').value);
+$('#bkFile').onchange=async()=>{const f=$('#bkFile').files[0];if(f){$('#bkText').value='';readBackup(await f.text())}};
+$('#bkGo').onclick=async()=>{if(!bk)return;const b=bk;$('#bkGo').disabled=true;$('#bkPreview').textContent='복원하는 중이에요.';
+  const ok=await tryDo(async()=>{for(const d in b.days){const m=Object.fromEntries(Object.entries(b.days[d]).filter(([k])=>!S.days[d]?.entries?.[k]));if(Object.keys(m).length)await store.entries(d,m)}
+    for(const[k,v]of Object.entries(b.goals))if(!S.goals[k])await store.put('goals',k,v);for(const[k,v]of Object.entries(b.plans))if(!S.plans[k])await store.put('plans',k,v)});
+  if(ok){$('#bkText').value='';$('#bkFile').value='';bk=null;$('#bkPreview').textContent='';toast('백업을 합쳤어요.')}else $('#bkGo').disabled=false};
+function nag(){if(mode!=='local'||location.protocol==='file:')return;
+  const alone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+  if(!alone&&/iPhone|iPad|Android/.test(navigator.userAgent)){say(/Android/.test(navigator.userAgent)?'Chrome 메뉴 ⋮ → "홈 화면에 추가"로 설치해서 쓰세요. 브라우저에서 쓴 기록은 설치한 앱으로 넘어가지 않아요.':'Safari 공유 버튼 → "홈 화면에 추가"로 설치해서 쓰세요. Safari에서 쓴 기록은 홈 화면 앱으로 넘어가지 않아요.');return}
+  const D=Object.keys(S.days).filter(d=>entriesOf(d).length).sort();if(!D.length)return say('');
+  const last=ls.get('gs-backup-at')||D[0],gap=Math.round((toD(today())-toD(last))/864e5);
+  say(gap>=7?`기록은 이 폰에만 저장돼요. 마지막 백업 뒤로 ${gap}일이 지났어요. 관찰 화면 맨 아래 "백업과 복원"에서 저장해 두세요.`:'')}
+
+/* ---------- 2 understand ---------- */
+const lastDays=(n,end=today())=>Array.from({length:n},(_,i)=>shift(end,i-n+1));
+const count=(d,a)=>entriesOf(d).filter(e=>e.act===a).length;
+function stat(a,dates){const obs=dates.filter(d=>entriesOf(d).length),c=obs.map(d=>count(d,a)).filter(Boolean).sort((x,y)=>x-y);return{obs:obs.length,days:c.length,per:c.length?c[Math.floor((c.length-1)/2)]:0}}
+const strip=(dates,a)=>`<div class="days">${dates.map(d=>{const c=count(d,a),o=entriesOf(d).length;return`<span class="${!o?'off':c?'on':''}" title="${esc(kd(d))}: ${o?c+'번':'기록 없음'}">${o?c:''}</span>`}).join('')}</div>`;
+function drawFacts(){
+  document.querySelectorAll('#range button').forEach(b=>{b.setAttribute('aria-pressed',+b.dataset.n===range);b.className=+b.dataset.n===range?'go':''});
+  const D=lastDays(range),obs=D.filter(d=>entriesOf(d).length).length,E=D.flatMap(entriesOf),un=E.filter(e=>!e.act).length;
+  const goals=Object.entries(S.goals),G=Object.fromEntries(goals.map(([id,g])=>[g.act,{id,...g}]));
+  const list=[...new Set([...goals.map(([,g])=>g.act),...E.map(e=>e.act).filter(Boolean)])].sort((a,b)=>!!G[b]-!!G[a]||stat(b,D).days-stat(a,D).days);
+  $('#facts').innerHTML=`<p class="soft" style="margin-bottom:14px">최근 ${range}일 중 ${obs}일에 기록이 있어요. 숫자는 그날 한 횟수이고, 빗금은 기록이 없는 날이에요.${un?` 활동을 고르지 않은 기록 ${un}개는 횟수에 들어가지 않았어요.`:''}</p>`+
+  (list.length?`<div class="act" style="border:0;padding-block:0 6px"><span></span><div class="days head">${D.map(d=>`<span>${range==7?wd(d):toD(d).getDate()}</span>`).join('')}</div></div>`+list.map(a=>{const s=stat(a,D),g=G[a];return`<div class="act"><div><h3>${esc(a)}</h3>
+    <p class="small">실제로 한 일: ${s.days?`${s.obs}일 중 ${s.days}일, 하는 날 보통 ${s.per}번`:'이 기간에는 기록이 없어요'}</p>
+    ${g?`<p class="small soft">해야 할 일: ${esc(often(g.days,g.per))} <button class="text small" data-g="${esc(g.id)}">지우기</button></p>`:''}</div>${strip(D,a)}</div>`}).join('')
+  :`<p class="empty">관찰에서 활동을 골라 기록하면, 활동마다 며칠 동안 몇 번 했는지가 여기에 나와요.</p>`);
+  const B=['새벽','오전','오후','저녁'],F={};for(const e of E)for(const x of e.feels||[]){const r=F[x]??={n:0,b:[0,0,0,0],a:{}};r.n++;if(e.t)r.b[Math.floor(+e.t.slice(0,2)/6)]++;if(e.act)r.a[e.act]=(r.a[e.act]||0)+1}
+  const fl=Object.entries(F).sort((a,b)=>b[1].n-a[1].n).slice(0,10);
+  $('#feelings').innerHTML=`<h3 style="margin-bottom:10px">감정이 나타난 때</h3>`+(fl.length?`<table><thead><tr><th>감정</th>${B.map(b=>`<th>${b}</th>`).join('')}<th>전체</th></tr></thead><tbody>${fl.map(([x,r])=>{const top=Object.entries(r.a).sort((a,b)=>b[1]-a[1]).slice(0,2).map(([a,n])=>`${a} ${n}번`).join(', ');return`<tr><td>${esc(x)}${top?`<div class="small soft">${esc(top)}</div>`:''}</td>${r.b.map(n=>`<td>${n||'<span class="soft">0</span>'}</td>`).join('')}<td><b>${r.n}</b></td></tr>`}).join('')}</tbody></table>`:`<p class="empty">감정을 함께 적으면, 어느 시간대와 어떤 활동에서 나타났는지 보여요.</p>`);
+  $('#actList').innerHTML=acts().map(a=>`<option value="${esc(a)}">`).join('');
+}
+$('#range').onclick=e=>{const b=e.target.closest('button');if(b){range=+b.dataset.n;drawFacts()}};
+$('#facts').onclick=async e=>{const id=e.target.dataset.g,g=S.goals[id];if(id&&g&&await tryDo(()=>store.del('goals',id)))toast('해야 할 일에서 지웠어요.',['되돌리기',()=>tryDo(()=>store.put('goals',id,g))])};
+$('#gDays').innerHTML=[7,6,5,4,3,2,1].map(n=>`<option value="${n}">${n==7?'매일':n+'일'}</option>`).join('');$('#gPer').innerHTML=[1,2,3,4,5,6].map(n=>`<option value="${n}">${n}번</option>`).join('');
+$('#goalForm').onsubmit=async e=>{e.preventDefault();const a=$('#gAct').value.trim();if(!a)return toast('활동 이름을 적어 주세요.');const old=Object.entries(S.goals).find(([,g])=>g.act===a);
+  if(await tryDo(()=>store.put('goals',old?old[0]:uid(),{act:a,days:+$('#gDays').value,per:+$('#gPer').value}))){$('#gAct').value='';toast('추가했어요.')}};
+
+/* ---------- 3 plan ---------- */
+let draft=null;
+const plans=()=>Object.entries(S.plans).map(([id,p])=>({id,...p})).sort((a,b)=>b.start.localeCompare(a.start));
+const active=()=>plans().find(p=>p.start<=today()&&today()<=shift(p.start,6)), coming=()=>plans().filter(p=>p.start>today()).pop();
+function observed(a){const y=lastDays(14,shift(today(),-1)),s=stat(a,y.some(d=>entriesOf(d).length)?y:[today()]);return s.days?{days:Math.max(1,Math.floor(s.days/s.obs*7)),per:s.per,obs:s.obs}:null}
+const kept=(p,it)=>Array.from({length:7},(_,i)=>shift(p.start,i)).filter(d=>dayOk(d,it)).length;
+const dayOk=(d,it)=>{const L=entriesOf(d).filter(e=>e.act===it.act);return L.length>=it.per||L.some(e=>e.ten)};
+function drawPlan(){
+  const box=$('#v-plan'),cur=active()||coming();
+  if(cur&&!draft){box.innerHTML=`<h2>${esc(kd(cur.start))}부터 7일 계획</h2><div>${cur.items.map(i=>`<div class="act"><h3>${esc(i.act)}</h3><p>${esc(often(i.days,i.per))}</p></div>`).join('')}</div>
+    <div class="row"><a href="#act"><button class="go" tabindex="-1">실행으로 가기</button></a><button data-x="redo">계획 고치기</button><button class="text" data-x="rm">계획 지우기</button></div>`+past(cur.id);return}
+  const items=draft?.items||[], rest=acts().filter(a=>!items.some(i=>i.act===a)).map(a=>[a,observed(a)]), seen=rest.filter(r=>r[1]);
+  box.innerHTML=`<div><h2>관찰한 그대로 7일 계획 짜기</h2><p class="soft" style="margin-top:8px">최근 14일 기록에서 실제로 하고 있던 만큼을 가져와요. 하루 한 끼를 먹었다면 계획도 한 끼예요.</p></div>
+  <div class="two"><div><h3 style="margin-bottom:10px">관찰에서 가져오기</h3>${seen.length?seen.map(([a,o])=>`<div class="row between" style="border-top:1px solid var(--line);padding-block:10px"><div><b>${esc(a)}</b><div class="small soft">${esc(often(o.days,o.per))}${o.obs<5?`, 관찰 ${o.obs}일치 기준`:''}</div></div><button data-add="${esc(a)}">담기</button></div>`).join(''):`<p class="empty">${items.length?'관찰한 활동을 모두 담았어요.':'아직 가져올 관찰이 없어요. 지금은 1단계 관찰만 해도 충분해요.'}</p>`}</div>
+  <div class="pad"><h3>이번 7일 동안 할 일</h3>${items.length?items.map((i,n)=>{const o=observed(i.act),more=!o||i.days>o.days||i.per>o.per;return`<div><div class="row between"><b>${esc(i.act)}</b><button class="text" data-out="${n}">빼기</button></div><div class="row">
+    <span class="step"><button data-s="${n},days,-1" aria-label="날 줄이기">−</button><b>7일 중 ${i.days}일</b><button data-s="${n},days,1" aria-label="날 늘리기">+</button></span>
+    <span class="step"><button data-s="${n},per,-1" aria-label="횟수 줄이기">−</button><b>하루 ${i.per}번</b><button data-s="${n},per,1" aria-label="횟수 늘리기">+</button></span></div>
+    ${more&&o?`<p class="hint" style="margin-top:8px">관찰한 것(${esc(often(o.days,o.per))})보다 많아요. <button class="text" data-fit="${n}">관찰한 만큼으로</button></p>`:''}</div>`}).join(''):'<p>왼쪽이나 위 목록에서 담으면 여기에 모여요.</p>'}
+    <div><label for="pStart">시작하는 날</label><input type="date" id="pStart" min="${draft?.id?'':today()}" value="${esc(draft?.start||shift(today(),1))}"></div>
+    <div class="row"><button class="go" data-x="save" ${items.length?'':'disabled'}>이 계획으로 정하기</button>${draft?.id?'<button data-x="cancel">그만두기</button>':''}</div></div></div>`+past();
+}
+const past=skip=>{const L=plans().filter(p=>p.id!==skip&&shift(p.start,6)<today());return L.length?`<div><h3 style="margin-bottom:10px">지난 계획</h3>${L.map(p=>`<div class="act"><b>${esc(kd(p.start))}부터</b><p class="small">${p.items.map(i=>`${esc(i.act)}: 계획 ${i.days}일, 실행 ${kept(p,i)}일`).join('<br>')}</p></div>`).join('')}</div>`:''};
+$('#v-plan').onchange=e=>{if(e.target.id=='pStart'){draft??={items:[]};draft.start=e.target.value}};
+$('#v-plan').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const x=b.dataset,cur=active()||coming();
+  if(x.add){draft??={items:[]};const o=observed(x.add);draft.items.push({act:x.add,days:o.days,per:o.per})}
+  if(x.out)draft.items.splice(+x.out,1);
+  if(x.fit){const i=draft.items[+x.fit],o=observed(i.act);i.days=Math.min(i.days,o.days);i.per=Math.min(i.per,o.per)}
+  if(x.s){const[n,k,v]=x.s.split(','),i=draft.items[+n];i[k]=Math.min(k=='days'?7:20,Math.max(1,i[k]+ +v))}
+  if(x.x=='redo')draft={id:cur.id,start:cur.start,items:cur.items.map(i=>({...i}))};
+  if(x.x=='cancel')draft=null;
+  if(x.x=='rm'){const{id,...p}=cur;if(await tryDo(()=>store.del('plans',id)))toast('계획을 지웠어요. 기록은 그대로 있어요.',['되돌리기',()=>tryDo(()=>store.put('plans',id,p))])}
+  if(x.x=='save'){const start=draft.start||shift(today(),1),clash=plans().find(p=>p.id!==draft.id&&shift(p.start,6)>=start&&p.start<=shift(start,6));if(clash)return toast('다른 계획과 날짜가 겹쳐요. 시작하는 날을 바꿔 주세요.');
+    const d=draft;if(await tryDo(()=>store.put('plans',d.id||uid(),{start,items:d.items}))){draft=null;toast(`${kd(start)}부터 시작해요.`)}}
+  drawPlan()};
+
+/* ---------- 4 act ---------- */
+function drawAct(){
+  const p=active(),n=coming(),box=$('#v-act');
+  if(!p){box.innerHTML=`<h2>${n?`${esc(kd(n.start))}에 시작해요`:'진행 중인 계획이 없어요'}</h2><p class="soft">${n?'그날이 되면 할 일이 여기에 나와요. 그때까지는 관찰을 이어가면 돼요.':'관찰과 파악을 거쳐 7일 계획을 정하면, 매일 할 일이 여기에 나와요.'}</p>${past()}`;return}
+  const W=Array.from({length:7},(_,i)=>shift(p.start,i)),T=today();
+  box.innerHTML=`<div><h2>7일 중 ${W.indexOf(T)+1}일째</h2><p class="soft" style="margin-top:8px">계획한 만큼만 하면 돼요. 정말 하기 싫으면 10초만 해 보고, 그래도 싫으면 멈추고 그 마음을 적어요.</p></div>
+  <div><div class="act" style="border:0;padding-block:0 6px"><span></span><div class="days head">${W.map(d=>`<span>${wd(d)}</span>`).join('')}</div></div>
+  ${p.items.map((i,k)=>{const c=count(T,i.act),ok=dayOk(T,i),done=kept(p,i);return`<div class="act"><div><h3>${esc(i.act)}</h3><p class="small">${esc(often(i.days,i.per))}</p><p class="small soft">${done>=i.days?'이번 7일의 몫을 채웠어요':ok?'오늘 몫을 했어요':`오늘 ${c}번 했어요`}</p></div>
+    <div class="stack" style="gap:10px"><div class="days">${W.map(d=>{const t=dayOk(d,i),L=entriesOf(d).filter(e=>e.act===i.act),s=t&&L.length<i.per||L.length&&L.every(e=>e.ten=='stop');return`<span class="${t?'on':''} ${s&&t?'ten':''} ${d===T?'now':''}">${t?(s?'10초':'했음'):d>T?'':L.length||''}</span>`}).join('')}</div>
+    <div class="row"><button class="${ok?'':'go'}" data-do="${k}">했어요</button><button data-ten="${k}">10초만 해보기</button></div></div></div>`}).join('')}</div>`;
+}
+$('#v-act').onclick=async e=>{const b=e.target.closest('button'),p=active();if(!b||!p)return;
+  if(b.dataset.do){b.disabled=true;await add({...blank(),t:nowT(),act:p.items[+b.dataset.do].act},today());b.disabled=false}
+  if(b.dataset.ten)startTen(p.items[+b.dataset.ten].act)};
+let tick=null;
+function startTen(act){
+  const t0=Date.now(),t=nowT(),d=today();let past10=false;const D=$('#ten');$('#tenName').textContent=act;$('#tenMsg').textContent='10초만 해 봐요.';
+  const sec=()=>Math.floor((Date.now()-t0)/1000);
+  const stop=async go=>{const dur=sec(),e={...blank(),t,act,dur,ten:go?'go':'stop'};const id=await add(e,d);if(id){clearInterval(tick);D.close();openEdit(d,id,e)}};
+  const btns=L=>{$('#tenBtns').textContent='';for(const[l,f,c]of L){const b=document.createElement('button');b.textContent=l;b.className=c||'';b.onclick=async()=>{b.disabled=true;await f();b.disabled=false};$('#tenBtns').append(b)}};
+  btns([['취소',()=>{clearInterval(tick);D.close()}]]);
+  const show=()=>{const s=sec();if(s<10){$('#count').textContent=10-s;return}
+    if(!past10){past10=true;$('#tenMsg').textContent='10초 했어요. 더 해도 되고, 여기서 멈춰도 괜찮아요.';
+      btns([['계속할게요',()=>{$('#tenMsg').textContent='하는 중이에요. 끝나면 눌러 주세요.';btns([['다 했어요',()=>stop(true),'go']])},'go'],['멈출게요',()=>stop(false)]])}
+    $('#count').textContent=`${Math.floor(s/60)}:${p2(s%60)}`};
+  clearInterval(tick);show();tick=setInterval(show,200);D.showModal();
+}
+$('#ten').addEventListener('cancel',e=>e.preventDefault());
+
+/* ---------- shell ---------- */
+const V=['observe','understand','plan','act'];
+const route=()=>{const h=location.hash.slice(1),v=V.includes(h)?h:'observe';for(const x of V)$('#v-'+x).hidden=x!==v;document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));scrollTo(0,0)};
+addEventListener('hashchange',route);
+function render(){drawLog();drawFacts();drawPlan();drawAct();pad.draw();nag()}
+setInterval(()=>{if(today()!==lastToday){if(view===lastToday)view=today();lastToday=today();render()}},30000);
+$('#impDate').value='';route();
+(async()=>{
+  if(!window.claude?.use){mode='local';store=localStore();ready=true;
+    if(location.protocol==='file:')say('파일로 열면 기록이 이 브라우저에만 저장돼요.');
+    else{navigator.storage?.persist?.().catch(()=>{});if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})}
+    $('#bkNote').textContent='기록은 이 폰에만 저장돼요. 앱을 지우거나 폰을 바꾸면 사라지니, 백업 파일을 가끔 저장해 두세요. 다른 기기로 옮길 때도 이 파일을 써요.';
+    render();return}
+  render();
+  claude.use('downloads').then(dl=>{if(!dl)return;$('#saveCsv').hidden=false;$('#saveCsv').onclick=()=>{const q=v=>{v=String(v??'');if(/^[=+\-@]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'};
+    const csv='﻿'+[['날짜','시각','활동','한 일','감정','세기','감정 자세히','걸린 초','10초 시작'],...allRows().map(e=>[e.d,e.t,e.act,e.did,(e.feels||[]).join(', '),e.lv,e.feel,e.dur,e.ten=='stop'?'멈춤':e.ten?'이어서 함':''])].map(r=>r.map(q).join(',')).join('\r\n');
+    dl.save({filename:`기록-${today()}.csv`,data:csv}).then(()=>toast('저장했어요.'),()=>toast('파일을 저장하지 않았어요.'))}}).catch(()=>{});
+  const[db,user]=await Promise.all([claude.use('db'),claude.use('user')]).catch(()=>[]);const id=db&&user?await user.id():null;
+  if(!id){say('저장소에 연결할 수 없어요. claude.ai에 로그인한 상태로 이 페이지를 다시 열어 주세요. 쓰던 글은 초안으로 남아요.');return}
+  mode='db';store=dbStore(db,id);
+})();
+}
+</script>
+</body>
+</html>
